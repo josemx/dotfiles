@@ -15,3 +15,6 @@ window-theme = system
 font-size = 14
 # font-family = "TBD"
 font-feature = calt, liga
+
+# Settings for one computer only, not in Git. Skipped if the file is missing.
+config-file = ?local.ghostty
