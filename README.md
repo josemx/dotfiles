@@ -19,6 +19,7 @@ cd ~/Development/dotfiles
 | `zsh` | `~/` | [Oh My Zsh](https://ohmyz.sh) and the [Spaceship](https://spaceship-prompt.sh) theme |
 | `bash` | `~/` | Not used day to day; handy on servers |
 | `tmux` | `~/.config/tmux/` | tmux 3.2 or newer |
+| `ghostty` | `~/.config/ghostty/` | Ghostty 1.3 or newer |
 | `claude` | `~/.claude/` | `jq`, for the status line |
 | `aerospace` | `~/.config/aerospace/` | macOS |
 | `zed` | `~/.config/zed/` | |

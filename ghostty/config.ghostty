@@ -1,0 +1,17 @@
+# Ghostty settings, one "key = value" per line. Cmd+Shift+, reloads them.
+# All options: ghostty +show-config --default --docs
+
+background-blur = macos-glass-clear
+background-opacity = 0.65
+macos-titlebar-style = transparent
+
+window-padding-x = 12
+window-padding-y = 12
+window-padding-balance = true
+
+theme = light:Tomorrow, dark:Tomorrow Night
+window-theme = system
+
+font-size = 14
+# font-family = "TBD"
+font-feature = calt, liga

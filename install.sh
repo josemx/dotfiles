@@ -90,13 +90,14 @@ link() {
 
 # --- groups: to add an app, add it to GROUPS_ALL and describe, and write install_<name> ---
 
-GROUPS_ALL="zsh bash tmux claude aerospace zed"
+GROUPS_ALL="zsh bash tmux ghostty claude aerospace zed"
 
 describe() {
   case "$1" in
     zsh)       echo "zsh settings (needs Oh My Zsh and the Spaceship theme)" ;;
     bash)      echo "Bash settings, and .inputrc for Bash's line editing" ;;
     tmux)      echo "tmux settings" ;;
+    ghostty)   echo "Ghostty terminal settings" ;;
     claude)    echo "Claude Code settings, skills and status line (needs jq)" ;;
     aerospace) echo "AeroSpace window manager (macOS only)" ;;
     zed)       echo "Zed editor settings and shortcuts" ;;
@@ -121,6 +122,15 @@ install_tmux() {
   link tmux/.tmux.conf .config/tmux/tmux.conf
   if ! $APPLY && [ -e "$HOME/.tmux.conf" ]; then
     echo "note      ~/.tmux.conf also exists, and tmux may load both. Remove it if it's old."
+  fi
+}
+
+install_ghostty() {
+  link ghostty/config.ghostty .config/ghostty/config.ghostty
+  local mac_config="Library/Application Support/com.mitchellh.ghostty/config.ghostty"
+  if ! $APPLY && [ -e "$HOME/$mac_config" ]; then
+    echo "note      ~/$mac_config also exists."
+    echo "          Ghostty reads both, and Cmd+, may open that one. Remove it if it's old."
   fi
 }
 
