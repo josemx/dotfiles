@@ -141,6 +141,7 @@ install_claude() {
 
 install_aerospace() {
   link aerospace/aerospace.toml .config/aerospace/aerospace.toml
+  link aerospace/assemble.sh .config/aerospace/assemble.sh
 }
 
 install_zed() {
