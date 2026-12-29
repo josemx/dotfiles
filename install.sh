@@ -90,7 +90,7 @@ link() {
 
 # --- groups: to add an app, add it to GROUPS_ALL and describe, and write install_<name> ---
 
-GROUPS_ALL="zsh bash tmux ghostty claude aerospace zed"
+GROUPS_ALL="zsh bash tmux ghostty claude aerospace zed emacs"
 
 describe() {
   case "$1" in
@@ -101,6 +101,7 @@ describe() {
     claude)    echo "Claude Code settings, skills and status line (needs jq)" ;;
     aerospace) echo "AeroSpace window manager (macOS only)" ;;
     zed)       echo "Zed editor settings and shortcuts" ;;
+    emacs)     echo "Emacs settings (needs Emacs 29 or newer)" ;;
   esac
 }
 
@@ -157,6 +158,17 @@ install_aerospace() {
 install_zed() {
   link zed/settings.json .config/zed/settings.json
   link zed/keymap.json .config/zed/keymap.json
+}
+
+install_emacs() {
+  # Only init.el: Emacs keeps its packages and history in the same folder.
+  link emacs/init.el .config/emacs/init.el
+  local old
+  for old in .emacs .emacs.el .emacs.d; do
+    if ! $APPLY && [ -e "$HOME/$old" ]; then
+      echo "note      ~/$old also exists, so Emacs will ignore ~/.config/emacs. Move it away."
+    fi
+  done
 }
 
 # --- run ----------------------------------------------------------------------

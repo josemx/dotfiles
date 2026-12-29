@@ -7,6 +7,7 @@ Settings for my computers, linked into the home folder so edits show up in Git.
 ```bash
 git clone https://github.com/josemx/dotfiles.git ~/Development/dotfiles
 cd ~/Development/dotfiles
+brew bundle              # install the tools in Brewfile
 ./install.sh --list      # see the groups
 ./install.sh --dry-run   # see what would change
 ./install.sh zsh tmux    # link some groups, or leave out the names for all of them
@@ -23,11 +24,12 @@ cd ~/Development/dotfiles
 | `claude` | `~/.claude/` | `jq`, for the status line |
 | `aerospace` | `~/.config/aerospace/` | macOS |
 | `zed` | `~/.config/zed/` | |
+| `emacs` | `~/.config/emacs/` | Emacs 29 or newer; `ripgrep` and `fd` for search; `cmake` and `libtool` for vterm |
 
 ## How install.sh works
 
 - It makes a link in the home folder for each file, so this repo holds the only copy.
-- It only makes links. Install the apps themselves first.
+- It only makes links. Install the apps themselves first. `Brewfile` lists only some tools.
 - It's safe to rerun. Rerun it after moving this folder, adding a Claude skill, or if an
   app replaced a link with a normal file.
 - It first lists what it will do. If a config already exists, it shows how yours differs
