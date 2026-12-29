@@ -8,11 +8,11 @@
 #   ./install.sh --list          show the groups
 #
 # If a config already exists, it shows the differences and asks before changing anything.
-# The old one is renamed to <name>.backup-<time>, never deleted.
+# The old one is moved to ~/.dotfile-backups/<time>/, never deleted.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
-STAMP="$(date +%Y%m%d-%H%M%S)"
+BACKUPS=".dotfile-backups/$(date +%Y%m%d-%H%M%S)"   # in the home folder
 DRY_RUN=false
 ASSUME_YES=false
 APPLY=false     # false while showing the plan, true while making the changes
@@ -68,8 +68,10 @@ link() {
   fi
 
   if [ -e "$target" ] || [ -L "$target" ]; then
-    mv "$target" "$target.backup-$STAMP"
-    echo "backup    ~/$2.backup-$STAMP"
+    # Keep the path, so configs with the same name don't overwrite each other.
+    mkdir -p "$(dirname "$HOME/$BACKUPS/$2")"
+    mv "$target" "$HOME/$BACKUPS/$2"
+    echo "backup    ~/$BACKUPS/$2"
   fi
   mkdir -p "$(dirname "$target")"
   ln -s "$source" "$target"
@@ -175,7 +177,7 @@ if [ "$replaced" -gt 0 ] && ! $ASSUME_YES; then
     exit 1
   fi
   answer=""
-  read -r -p "Replace $replaced existing config(s)? They'll be kept as backups. [y/N] " answer || true
+  read -r -p "Replace $replaced existing config(s)? The old ones move to ~/$BACKUPS. [y/N] " answer || true
   case "$answer" in
     y|Y|yes|Yes|YES) ;;
     *) echo "Nothing changed."; exit 1 ;;

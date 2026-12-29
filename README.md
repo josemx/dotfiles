@@ -31,8 +31,15 @@ cd ~/Development/dotfiles
   app replaced a link with a normal file.
 - It first lists what it will do. If a config already exists, it shows how yours differs
   from the repo's and asks before changing anything. `--yes` skips the question.
-- The old config is renamed to `<name>.backup-<time>`, never deleted. Copy anything you
-  want to keep from it, then delete it.
+- Old configs are never deleted. They move to `~/.dotfile-backups/<time>/`, with the same
+  layout as the home folder. To restore one, remove the link and move the file back:
+
+  ```bash
+  rm ~/.zshrc
+  mv ~/.dotfile-backups/<time>/.zshrc ~/.zshrc
+  ```
+
+  Delete old backup folders once you no longer need them.
 
 To add an app, put its files in a new folder, then in `install.sh` add its name to
 `GROUPS_ALL`, a line to `describe`, and an `install_<name>` function.
