@@ -1,1 +1,0 @@
-- Do not include Claude attribution in any commit message.
