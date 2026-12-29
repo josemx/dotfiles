@@ -4,14 +4,44 @@
 #   ./install.sh                 link everything
 #   ./install.sh claude tmux     link only these groups
 #   ./install.sh --dry-run       show what would change
+#   ./install.sh --yes           don't ask before replacing files
 #   ./install.sh --list          show the groups
 #
-# A file already in the way is renamed to <name>.backup-<time>, never deleted.
+# If a config already exists, it shows the differences and asks before changing anything.
+# The old one is renamed to <name>.backup-<time>, never deleted.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 DRY_RUN=false
+ASSUME_YES=false
+APPLY=false     # false while showing the plan, true while making the changes
+DIFF_LINES=20   # longest diff to show for each config
+new=0
+replaced=0
+
+# Show how an existing config differs from the one in this repo.
+show_diff() {
+  local current="$1" source="$2" changes total
+  if [ -L "$current" ]; then
+    echo "          now a link to $(readlink "$current")"
+    [ -e "$current" ] || { echo "          which no longer exists"; return 0; }
+  fi
+  # diff exits with 1 when the files differ, which isn't an error here.
+  changes="$(diff -ruN "$current" "$source" | grep -vE '^(diff |--- |\+\+\+ )' || true)"
+  if [ -z "$changes" ]; then
+    echo "          same content"
+    return 0
+  fi
+  echo "          $(grep -c '^-' <<<"$changes" || true) lines only in yours (-)," \
+       "$(grep -c '^+' <<<"$changes" || true) only in the repo (+)"
+  sed -n "1,${DIFF_LINES}p" <<<"$changes" | sed 's/^/          | /'
+  total="$(grep -c '' <<<"$changes")"
+  if [ "$total" -gt "$DIFF_LINES" ]; then
+    echo "          ... $((total - DIFF_LINES)) more lines. To see them all:"
+    echo "          diff -ruN \"$current\" \"$source\""
+  fi
+}
 
 # link <path in this repo> <path in home>
 link() {
@@ -21,15 +51,29 @@ link() {
     return 1
   fi
   if [ -L "$target" ] && [ "$(readlink "$target")" = "$source" ]; then
-    echo "ok      ~/$2"
-    return
+    $APPLY || echo "ok        ~/$2"
+    return 0
   fi
+
+  if ! $APPLY; then
+    if [ -e "$target" ] || [ -L "$target" ]; then
+      replaced=$((replaced + 1))
+      echo "replace   ~/$2"
+      show_diff "$target" "$source"
+    else
+      new=$((new + 1))
+      echo "new       ~/$2"
+    fi
+    return 0
+  fi
+
   if [ -e "$target" ] || [ -L "$target" ]; then
-    echo "backup  ~/$2 -> $(basename "$target").backup-$STAMP"
-    $DRY_RUN || mv "$target" "$target.backup-$STAMP"
+    mv "$target" "$target.backup-$STAMP"
+    echo "backup    ~/$2.backup-$STAMP"
   fi
-  echo "link    ~/$2"
-  $DRY_RUN || { mkdir -p "$(dirname "$target")"; ln -s "$source" "$target"; }
+  mkdir -p "$(dirname "$target")"
+  ln -s "$source" "$target"
+  echo "linked    ~/$2"
 }
 
 # --- groups: to add an app, add it to GROUPS_ALL and describe, and write install_<name> ---
@@ -63,8 +107,8 @@ install_bash() {
 
 install_tmux() {
   link tmux/.tmux.conf .config/tmux/tmux.conf
-  if [ -e "$HOME/.tmux.conf" ]; then
-    echo "note    ~/.tmux.conf also exists, and tmux may load both. Remove it if it's old."
+  if ! $APPLY && [ -e "$HOME/.tmux.conf" ]; then
+    echo "note      ~/.tmux.conf also exists, and tmux may load both. Remove it if it's old."
   fi
 }
 
@@ -98,10 +142,11 @@ selected=""
 for arg in "$@"; do
   case "$arg" in
     --dry-run) DRY_RUN=true ;;
+    -y|--yes) ASSUME_YES=true ;;
     --list)
       for group in $GROUPS_ALL; do printf '%-10s %s\n' "$group" "$(describe "$group")"; done
       exit 0 ;;
-    -h|--help) sed -n '2,9p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,11p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *)
       case " $GROUPS_ALL " in
         *" $arg "*) selected="$selected $arg" ;;
@@ -110,6 +155,32 @@ for arg in "$@"; do
   esac
 done
 
-for group in ${selected:-$GROUPS_ALL}; do
-  "install_$group"
-done
+run_groups() {
+  local group
+  for group in ${selected:-$GROUPS_ALL}; do
+    "install_$group"
+  done
+}
+
+run_groups   # show the plan
+echo
+echo "$new new, $replaced to replace"
+if $DRY_RUN || [ $((new + replaced)) -eq 0 ]; then
+  exit 0
+fi
+
+if [ "$replaced" -gt 0 ] && ! $ASSUME_YES; then
+  if [ ! -t 0 ]; then
+    echo "Nothing changed. Run this in a terminal to confirm, or add --yes." >&2
+    exit 1
+  fi
+  answer=""
+  read -r -p "Replace $replaced existing config(s)? They'll be kept as backups. [y/N] " answer || true
+  case "$answer" in
+    y|Y|yes|Yes|YES) ;;
+    *) echo "Nothing changed."; exit 1 ;;
+  esac
+fi
+
+APPLY=true
+run_groups

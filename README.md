@@ -29,8 +29,10 @@ cd ~/Development/dotfiles
 - It only makes links. Install the apps themselves first.
 - It's safe to rerun. Rerun it after moving this folder, adding a Claude skill, or if an
   app replaced a link with a normal file.
-- A file in the way is renamed to `<name>.backup-<time>`, never deleted. Copy anything
-  you want to keep from it, then delete it.
+- It first lists what it will do. If a config already exists, it shows how yours differs
+  from the repo's and asks before changing anything. `--yes` skips the question.
+- The old config is renamed to `<name>.backup-<time>`, never deleted. Copy anything you
+  want to keep from it, then delete it.
 
 To add an app, put its files in a new folder, then in `install.sh` add its name to
 `GROUPS_ALL`, a line to `describe`, and an `install_<name>` function.
