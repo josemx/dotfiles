@@ -18,5 +18,9 @@
   "effortLevel": "high",
   "theme": "auto",
   "agentPushNotifEnabled": true,
-  "tui": "fullscreen"
+  "tui": "fullscreen",
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  }
 }
