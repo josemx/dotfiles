@@ -20,6 +20,16 @@ DIFF_LINES=20   # longest diff to show for each config
 new=0
 replaced=0
 
+# Color diffs like Git does, but only in a terminal. Set NO_COLOR=1 to turn it off.
+RED="" GREEN="" CYAN="" RESET=""
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-dumb}" != dumb ]; then
+  RED=$'\033[31m' GREEN=$'\033[32m' CYAN=$'\033[36m' RESET=$'\033[0m'
+fi
+
+color_diff() {
+  sed -e "s/^-.*/$RED&$RESET/" -e "s/^+.*/$GREEN&$RESET/" -e "s/^@@.*/$CYAN&$RESET/"
+}
+
 # Show how an existing config differs from the one in this repo.
 show_diff() {
   local current="$1" source="$2" changes total
@@ -33,9 +43,9 @@ show_diff() {
     echo "          same content"
     return 0
   fi
-  echo "          $(grep -c '^-' <<<"$changes" || true) lines only in yours (-)," \
-       "$(grep -c '^+' <<<"$changes" || true) only in the repo (+)"
-  sed -n "1,${DIFF_LINES}p" <<<"$changes" | sed 's/^/          | /'
+  echo "          ${RED}$(grep -c '^-' <<<"$changes" || true) lines only in yours (-)${RESET}," \
+       "${GREEN}$(grep -c '^+' <<<"$changes" || true) only in the repo (+)${RESET}"
+  sed -n "1,${DIFF_LINES}p" <<<"$changes" | color_diff | sed 's/^/          | /'
   total="$(grep -c '' <<<"$changes")"
   if [ "$total" -gt "$DIFF_LINES" ]; then
     echo "          ... $((total - DIFF_LINES)) more lines. To see them all:"
